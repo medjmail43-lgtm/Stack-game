@@ -28,7 +28,7 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Type-check
         run: npm run lint
@@ -74,9 +74,9 @@ jobs:
 
       - name: Install dependencies and Capacitor Android
         run: |
-          npm install --no-audit --no-fund
-          npm install --no-audit --no-fund @capacitor/core @capacitor/android
-          npm install --no-audit --no-fund --save-dev @capacitor/cli
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npm install --no-audit --no-fund --legacy-peer-deps @capacitor/core @capacitor/android
+          npm install --no-audit --no-fund --legacy-peer-deps --save-dev @capacitor/cli
 
       - name: Prepare Android project
         run: |
