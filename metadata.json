@@ -1,0 +1,6 @@
+{
+  "name": "Perfect Stack: Sky Neon",
+  "description": "Precision 3D neon stacking arcade game set above a dreamlike ocean of clouds. Tap to align glowing monolith slabs, build combos, and climb the sky.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
