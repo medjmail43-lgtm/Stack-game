@@ -93,6 +93,32 @@ jobs:
           npx cap sync android
           echo "sdk.dir=${ANDROID_HOME}" > android/local.properties
 
+      - name: Install custom Android launcher icons
+        run: |
+          if ! command -v convert >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
+          fi
+          RES_DIR="android/app/src/main/res"
+          SRC_ANY="public/pwa-512x512.png"
+          SRC_MASK="public/pwa-maskable-512x512.png"
+          if [ -f "$SRC_ANY" ] && [ -f "$SRC_MASK" ]; then
+            for entry in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
+              IFS=':' read -r DENSITY SIZE FG_SIZE <<< "$entry"
+              OUT_DIR="$RES_DIR/mipmap-$DENSITY"
+              mkdir -p "$OUT_DIR"
+              convert "$SRC_ANY" -resize "${SIZE}x${SIZE}" -alpha off -depth 8 -strip "$OUT_DIR/ic_launcher.png"
+              convert "$SRC_ANY" -resize "${SIZE}x${SIZE}" \
+                \( +clone -alpha extract -fill black -colorize 100 -fill white \
+                   -draw "circle $((SIZE/2)),$((SIZE/2)) $((SIZE/2)),0" \) \
+                -alpha off -compose CopyOpacity -composite -depth 8 -strip "$OUT_DIR/ic_launcher_round.png"
+              convert "$SRC_MASK" -resize "${FG_SIZE}x${FG_SIZE}" -alpha off -depth 8 -strip "$OUT_DIR/ic_launcher_foreground.png"
+            done
+          fi
+          BG_XML="$RES_DIR/values/ic_launcher_background.xml"
+          if [ -f "$BG_XML" ]; then
+            sed -i 's|<color name="ic_launcher_background">.*</color>|<color name="ic_launcher_background">#050817</color>|' "$BG_XML"
+          fi
+
       - name: Lock portrait orientation in AndroidManifest.xml
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
